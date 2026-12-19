@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קוראים עם ניקוד</title>
+<meta name="claude:search" content="לומדת קריאה לכיתה א׳: בוחרים את סימני הניקוד שהילד כבר למד, מקבלים משפט קצר רק עם הסימנים האלה, קוראים אותו בקול למיקרופון ומקבלים תיקון והקראה בקול. Hebrew first-grade reading practice with nikud, speech recognition and spoken feedback, in bright yellow and blue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#14205a);--card:light-dark(#fffdf5,#1d2b72);--ink:light-dark(#16215c,#fff3c4);--soft:light-dark(#5b6290,#c9cdf0);--acc:#ff5a5f;--ok:#14a05a;--bad:#e2363c;--blue:light-dark(#2f5bea,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans Hebrew",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:48px;border-radius:16px}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;max-width:900px;margin:auto}
+header h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.2;font-weight:800}
+#stars{display:flex;gap:4px;align-items:center;font-weight:800;font-size:20px}
+#stars svg{width:28px;height:28px;fill:var(--acc)}
+main{max-width:900px;margin:auto;padding:0 16px 40px}
+.say{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:22px;padding:14px 16px;font-size:clamp(20px,4.6vw,26px);font-weight:600;line-height:1.9}
+.say p{margin:0;flex:1}
+.spk{flex:none;width:52px;height:52px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.spk svg{width:26px;height:26px;fill:#fff}
+.big{background:var(--acc);color:#fff;font-weight:800;font-size:24px;padding:12px 28px;border-radius:20px;box-shadow:0 5px 0 #b8363a}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8363a}
+.big:disabled{opacity:.45;cursor:default}
+.ghost{background:transparent;border:3px solid var(--ink);font-weight:600;padding:6px 18px}
+.note{font-size:14px;color:var(--soft);margin:10px 4px 0}
+</style>
+
+<header>
+  <h1>קוֹרְאִים עִם נִקּוּד</h1>
+  <div id="stars" aria-label="משפטים שנקראו נכון"></div>
+</header>
+
+<main>
+
+<!-- מסך פתיחה -->
+<style>
+#intro{display:grid;gap:22px;justify-items:center;text-align:center;padding-top:10px}
+#tiles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#tiles span{display:grid;place-items:center;width:clamp(84px,24vw,130px);aspect-ratio:1;border-radius:26px;font-size:clamp(50px,14vw,82px);font-weight:800;line-height:1.5;color:#fff;transform:rotate(var(--r))}
+#intro .say{max-width:560px}
+</style>
+<section id="intro">
+  <div id="tiles" aria-hidden="true">
+    <span style="background:#ff5a5f;--r:-6deg">בָּ</span><span style="background:#2f5bea;--r:4deg">בִּ</span><span style="background:#14a05a;--r:-3deg">בּוּ</span><span style="background:#8a4dff;--r:5deg">בֹּ</span>
+  </div>
+  <div class="say"><p>שָׁלוֹם! כָּאן קוֹרְאִים מִשְׁפָּטִים בְּקוֹל.<br>לַחֲצוּ עַל הַכַּפְתּוֹר כְּדֵי לְהַתְחִיל.</p></div>
+  <button class="big" id="go">מַתְחִילִים</button>
+  <p class="note">להורים: הלומדה מדברת בקול, אז כדאי להגביר את הצליל. בפעם הראשונה הדפדפן ישאל אם מותר להשתמש במיקרופון.</p>
+</section>
+
+<!-- בחירת ניקוד -->
+<style>
+#pick{display:grid;gap:18px}
+#vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.v{background:var(--card);border:4px solid transparent;border-radius:22px;padding:8px 6px 10px;display:grid;justify-items:center;gap:0;position:relative}
+.v b{font-size:56px;line-height:1.55;font-weight:800}
+.v i{font-style:normal;font-size:19px;font-weight:600}
+.v[aria-pressed=true]{border-color:var(--ok);background:light-dark(#e3f8ec,#16513a)}
+.v[aria-pressed=true]::after{content:"";position:absolute;top:10px;inset-inline-start:10px;width:22px;height:22px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='%23fff'/%3E%3C/svg%3E") center/16px no-repeat}
+#count{font-weight:600;margin:0}
+#modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mode{background:var(--acc);color:#fff;border-radius:22px;padding:16px 18px;display:grid;gap:2px;text-align:start;box-shadow:0 5px 0 #b8363a}
+.mode+.mode{background:var(--blue);box-shadow:0 5px 0 light-dark(#1d3aa3,#4d6cc4)}
+.mode b{font-size:28px;line-height:1.5}.mode span{font-size:18px}
+.mode:disabled{opacity:.45;cursor:default}
+#voiceBox{background:var(--card);border-radius:18px;padding:12px 16px;font-size:15px}
+#voiceBox summary{cursor:pointer;font-weight:600}
+#voiceRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+#voiceSel{flex:1;min-width:200px;font:inherit;font-size:16px;min-height:48px;border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
+</style>
+<section id="pick" class="hide">
+  <div class="say"><p id="pickText">אֵילוּ סִימָנֵי נִקּוּד לְמַדְתֶּם? בַּחֲרוּ אוֹתָם, וְאָז בַּחֲרוּ מִשְׂחָק: מִשְׁפָּטִים אוֹ מִלָּה וּתְמוּנָה.</p><button class="spk" data-say="pickText" aria-label="השמעת ההוראה"></button></div>
+  <div id="vgrid"></div>
+  <p id="count"></p>
+  <div id="modes">
+    <button class="mode" id="startRead"><b>מִשְׁפָּטִים</b><span>קוֹרְאִים מִשְׁפָּט בְּקוֹל</span></button>
+    <button class="mode" id="startQuiz"><b>מִלָּה וּתְמוּנָה</b><span>קוֹרְאִים מִלָּה וּבוֹחֲרִים תְּמוּנָה</span></button>
+  </div>
+  <details id="voiceBox">
+    <summary>להורים: קול ההקראה</summary>
+    <div id="voiceRow">
+      <select id="voiceSel" aria-label="בחירת קול"></select>
+      <button class="ghost" id="voiceTest">בדיקה</button>
+    </div>
+    <p class="note" id="voiceNote"></p>
+  </details>
+</section>
+
+<!-- קריאה -->
+<style>
+#read{display:grid;gap:18px}
+#sentence{background:var(--card);border-radius:28px;padding:28px 18px;text-align:center;font-size:clamp(38px,9vw,64px);font-weight:600;line-height:2.1;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.32em;min-height:170px;align-items:center;border:5px solid transparent;transition:border-color .2s}
+#sentence.speaking{border-color:var(--blue)}
+.w{border-radius:14px;padding:0 .12em;cursor:pointer;transition:background .2s,color .2s}
+.w.ok{color:var(--ok)}
+.w.bad{color:var(--bad);background:light-dark(#ffe1e1,#5a1c2a);text-decoration:underline 4px;text-underline-offset:12px}
+.w.now{background:light-dark(#fff0a3,#3d4fa8)}
+.w.mark{background:light-dark(#ffe1e1,#5a1c2a);color:var(--bad)}
+#controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+#mic{width:104px;height:104px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 6px 0 light-dark(#1d3aa3,#4d6cc4)}
+#mic svg{width:50px;height:50px;fill:#fff}
+#mic.on{background:var(--acc);box-shadow:0 6px 0 #b8363a;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#done{min-width:170px}
+#after{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#after button{background:var(--card);font-weight:600;padding:8px 20px;font-size:19px}
+#after #next{background:var(--ok);color:#fff}
+#heard{font-size:14px;color:var(--soft)}
+#heard summary{cursor:pointer}
+#perm{background:var(--card);border:4px dashed var(--acc);border-radius:22px;padding:16px 18px;display:grid;gap:8px;justify-items:start}
+#perm b{font-size:20px}#perm ol{margin:0;padding-inline-start:22px}#perm p{margin:0}
+#permMsg{font-weight:600;color:var(--acc)}
+#readFoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<section id="read" class="hide">
+  <div class="say"><p id="readText"></p><button class="spk" data-say="readText" aria-label="השמעת ההוראה"></button></div>
+  <div id="perm" class="hide" role="status">
+    <b id="permTitle"></b>
+    <div id="permBody"></div>
+    <p id="permMsg"></p>
+    <button class="big" id="permBtn">לְאַפְשֵׁר מִיקְרוֹפוֹן</button>
+    <p class="note" id="permDiag"></p>
+  </div>
+  <div id="sentence" aria-live="polite"></div>
+  <div id="controls">
+    <button id="mic" aria-label="להתחיל להקריא"></button>
+    <button class="big" id="done">סִיַּמְתִּי</button>
+  </div>
+  <div id="after" class="hide">
+    <button id="listen">לִשְׁמֹעַ שׁוּב</button>
+    <button id="retry">לְנַסּוֹת שׁוּב</button>
+    <button id="next">הַמִּשְׁפָּט הַבָּא</button>
+  </div>
+  <details id="heard" class="hide"><summary>להורים: מה התוכנה שמעה</summary><p id="heardText"></p></details>
+  <div id="readFoot">
+    <button class="ghost" id="back">לְהַחְלִיף נִקּוּד</button>
+    <span class="note" id="mode"></span>
+  </div>
+</section>
+
+<!-- מילה ותמונה -->
+<style>
+#quiz{display:grid;gap:18px}
+#qword{background:var(--card);border-radius:28px;padding:18px;text-align:center;font-size:clamp(56px,15vw,96px);font-weight:800;line-height:1.9;cursor:pointer}
+#qpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pic{background:var(--card);border:5px solid transparent;border-radius:26px;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(54px,17vw,104px);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.pic.ok{border-color:var(--ok);background:light-dark(#e3f8ec,#16513a)}
+.pic.bad{border-color:var(--bad);opacity:.5;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#qafter{display:flex;justify-content:center}
+#qnext{background:var(--ok);color:#fff;font-weight:700;padding:8px 26px;font-size:21px}
+</style>
+<section id="quiz" class="hide">
+  <div class="say"><p id="quizText"></p><button class="spk" data-say="quizText" aria-label="השמעת ההוראה"></button></div>
+  <div id="qword" title="לחיצה משמיעה את המילה אחרי שבוחרים"></div>
+  <div id="qpics"></div>
+  <div id="qafter" class="hide"><button id="qnext">הַמִּלָּה הַבָּאָה</button></div>
+  <div><button class="ghost" id="qback">לְהַחְלִיף נִקּוּד</button></div>
+</section>
+
+</main>
+
+<script>
+{
+/* ---------- נתונים ---------- */
+const VOWELS=[
+  {id:'kamatz',name:'קָמָץ',show:'בָ',ex:'דָּג'},
+  {id:'patah',name:'פַּתָּח',show:'בַ',ex:'גַּל'},
+  {id:'segol',name:'סֶגּוֹל',show:'בֶ',ex:'רֶגֶל'},
+  {id:'tsere',name:'צֵירֵה',show:'בֵ',ex:'עֵץ'},
+  {id:'hiriq',name:'חִירִיק',show:'בִ',ex:'מִי'},
+  {id:'holam',name:'חוֹלָם',show:'בֹ',ex:'אוֹר'},
+  {id:'shuruk',name:'שׁוּרוּק',show:'בוּ',ex:'הוּא'},
+  {id:'kubuts',name:'קֻבּוּץ',show:'בֻ',ex:'סֻכָּה'},
+  {id:'shva',name:'שְׁוָא',show:'בְ',ex:'גְּלִידָה'},
+  {id:'hataf',name:'חֲטָפִים',show:'אֲ',ex:'אֲנִי'}
+];
+const SENT=`דָּנָה בָּאָה.|אַבָּא בָּא.|גַּל קָם.|רָן שָׁר.|דָּן נָח.|טַל אָכַל.|הַדָּג שָׂחָה.|תָּמָר קָמָה.|הַגַּמָּל אָכַל.|מַה קָּרָה?|הַכַּד נָפַל.|שָׁרָה שָׁרָה.|סַבָּא בָּא.|הַיָּם חַם.|הַשַּׁבָּת בָּאָה.|נָתָן כָּתַב.|דָּנָה רָצָה.|שַׁחַר קָם.|אַבָּא אָכַל.|תָּמָר שָׁרָה.|נַעֲמָה בָּאָה.|גַּל רָץ.|הַפָּרָה רָצָה.|הַגַּנָּן שָׁתַל.|הַכַּלָּה בָּאָה.|
+אִמָּא בָּאָה.|מִי בָּא?|דִּינָה רָצָה.|שִׁירָה שָׁרָה שִׁיר.|גִּיל אָכַל.|הִיא שָׁרָה.|הַפִּיל אָכַל.|רִינָה נָחָה.|אִמָּא שָׁרָה לִי.|נִיר קָם.|מִי אָכַל?|גִּיל כָּתַב.|
+יֵשׁ כֶּלֶב.|יֵשׁ לֶחֶם.|יֵשׁ גֶּשֶׁם.|הַכֶּלֶב נָבַח.|הַכֶּלֶב רָץ.|הַגֶּשֶׁם יָרַד.|שֶׁלֶג יָרַד.|הַיֶּלֶד שָׁר.|הַיֶּלֶד אָכַל לֶחֶם.|אַבָּא קָרָא סֵפֶר.|יֵשׁ דָּג בַּיָּם.|הַכֶּלֶב שֶׁל דָּנָה.|יֵשׁ לִי כֶּלֶב.|הַכִּסֵּא שֶׁל אַבָּא.|הַתִּיק שֶׁל דִּינָה.|הַמֶּלֶךְ בָּא.|אַבָּא שָׁתָה קָפֶה.|
+שָׁלוֹם, דּוֹד!|הַיּוֹם יוֹם טוֹב.|הַסּוּס גָּדוֹל.|הָעוֹף עָף.|אוֹר גָּדוֹל.|דָּנָה לֹא בָּאָה.|הַחֹם גָּדוֹל.|בֹּקֶר טוֹב, אַבָּא!|הַסּוּס אָכַל.|הַפֶּרַח אָדֹם.|לֹא, תּוֹדָה.|
+הוּא בָּא.|יֵשׁ לָנוּ חָתוּל.|הַכַּדּוּר עָף.|הַחָתוּל שָׁתָה חָלָב.|אַבָּא בַּסֻּכָּה.|הַדֻּבִּי שֶׁל רוּתִי.|הוּא שָׁר שִׁיר.|הַשּׁוּק גָּדוֹל.|עוּגָה טוֹבָה.|אִמָּא אָפְתָה עוּגָה.|רוּתִי אָכְלָה תּוּת.|
+סַבְתָּא בָּאָה.|הַיַּלְדָּה שָׁרָה.|דָּנָה הָלְכָה לַגַּן.|אַבָּא וְאִמָּא בַּבַּיִת.|סַבָּא קָנָה לִי גְּלִידָה.|יֵשׁ לִי חָבֵר טוֹב.|הַחָתוּל יָשַׁן עַל הַכִּסֵּא.|הַדָּג שׂוֹחֶה בַּמַּיִם.|הַפִּיל גָּדוֹל וְהָעַכְבָּר קָטָן.|הַשֶּׁמֶשׁ זוֹרַחַת.|הַכֶּלֶב שֶׁלִּי נוֹבֵחַ.|הַתַּפּוּחַ אָדֹם וְטָעִים.|הַמּוֹרָה קָרְאָה סִפּוּר.|רוּתִי כָּתְבָה מִכְתָּב.|בַּחֹרֶף יוֹרֵד גֶּשֶׁם.|בַּקַּיִץ חַם מְאוֹד.|הַפַּרְפַּר עָף אֶל הַפֶּרַח.|
+אֲנִי אוֹהֵב גְּלִידָה.|אֲנַחְנוּ בַּגַּן.|גַּם אֲנִי רוֹצֶה!|הַיְּלָדִים מְשַׂחֲקִים בַּחָצֵר.|בַּבֹּקֶר אֲנִי הוֹלֵךְ לְבֵית הַסֵּפֶר.|הַחָתוּל רוֹדֵף אַחֲרֵי הָעַכְבָּר.|הָאַוָּז שׂוֹחֶה בָּאֲגַם.|אֲנִי אוֹהֶבֶת לִקְרֹא סְפָרִים.|הַיּוֹם יוֹם הֻלֶּדֶת שֶׁל נוֹעָה.|בַּלַּיְלָה יֵשׁ יָרֵחַ וְכוֹכָבִים.`.split('|').map(s=>s.trim()).filter(Boolean);
+
+const T_={
+  pick:'אֵילוּ סִימָנֵי נִקּוּד לְמַדְתֶּם? בַּחֲרוּ אוֹתָם, וְאָז בַּחֲרוּ מִשְׂחָק: מִשְׁפָּטִים אוֹ מִלָּה וּתְמוּנָה.',
+  first:'לַחֲצוּ עַל הַמִּיקְרוֹפוֹן הַכָּחֹל, וְקִרְאוּ אֶת הַמִּשְׁפָּט בְּקוֹל. כְּשֶׁתְּסַיְּמוּ, לַחֲצוּ עַל ״סִיַּמְתִּי״.',
+  again:'מִשְׁפָּט חָדָשׁ! לַחֲצוּ עַל הַמִּיקְרוֹפוֹן וְקִרְאוּ אוֹתוֹ בְּקוֹל.',
+  retry:'נַסּוּ שׁוּב! לַחֲצוּ עַל הַמִּיקְרוֹפוֹן וְקִרְאוּ בְּקוֹל.',
+  listening:'מַקְשִׁיבִים... קִרְאוּ בְּקוֹל, וּבַסּוֹף לַחֲצוּ עַל ״סִיַּמְתִּי״.',
+  manual:'קִרְאוּ אֶת הַמִּשְׁפָּט בְּקוֹל, וּבַסּוֹף לַחֲצוּ עַל ״סִיַּמְתִּי״.',
+  mark:'הוֹרִים: סַמְּנוּ אֶת הַמִּלִּים שֶׁהָיְתָה בָּהֶן טָעוּת, וְאָז לַחֲצוּ עַל ״בְּדִיקָה״.',
+  perfect:'כָּל הַכָּבוֹד! קְרָאתֶם אֶת כָּל הַמִּשְׁפָּט נָכוֹן!',
+  fix:'כִּמְעַט! הַמִּלִּים הָאֲדֻמּוֹת צְרִיכוֹת תִּקּוּן. הַקְשִׁיבוּ:',
+  whole:'וְעַכְשָׁו כָּל הַמִּשְׁפָּט:',
+  tryAgain:'נַסּוּ לִקְרֹא אוֹתוֹ שׁוּב!',
+  nothing:'לֹא שָׁמַעְנוּ קְרִיאָה. לַחֲצוּ עַל הַמִּיקְרוֹפוֹן וְנַסּוּ שׁוּב.',
+  none:'אֵין עֲדַיִן מִשְׁפָּטִים רַק עִם הַסִּימָנִים הָאֵלֶּה. הוֹסִיפוּ עוֹד סִימָן, לְמָשָׁל קָמָץ אוֹ פַּתָּח.',
+  listen:'הִנֵּה הַמִּשְׁפָּט:',
+  perm:'כְּדֵי שֶׁנּוּכַל לִשְׁמֹעַ אֶתְכֶם קוֹרְאִים, צָרִיךְ לְאַפְשֵׁר אֶת הַמִּיקְרוֹפוֹן. בַּקְּשׁוּ מֵאַבָּא אוֹ מֵאִמָּא לִלְחֹץ עַל הַכַּפְתּוֹר ״לְאַפְשֵׁר מִיקְרוֹפוֹן״.',
+  micReady:'מְעֻלֶּה! הַמִּיקְרוֹפוֹן מוּכָן.',
+  blocked:'הַמִּיקְרוֹפוֹן חָסוּם. בַּקְּשׁוּ מֵאַבָּא אוֹ מֵאִמָּא עֶזְרָה.'
+};
+
+/* ---------- ניתוח ניקוד ---------- */
+const VM={'\u05B0':'shva','\u05B1':'hataf','\u05B2':'hataf','\u05B3':'hataf','\u05B4':'hiriq','\u05B5':'tsere','\u05B6':'segol','\u05B7':'patah','\u05B8':'kamatz','\u05B9':'holam','\u05BA':'holam','\u05BB':'kubuts','\u05C7':'kamatz'};
+const isL=c=>/[\u05D0-\u05EA]/.test(c), isM=c=>/[\u0591-\u05C7]/.test(c);
+function clusters(word){const ch=[...word],out=[];for(let i=0;i<ch.length;i++){if(!isL(ch[i]))continue;const m=[];let j=i+1;while(j<ch.length&&isM(ch[j]))m.push(ch[j++]);out.push({c:ch[i],m})}return out}
+function vowelsOf(s){
+  const out=new Set();
+  for(const w of s.split(/\s+/)){
+    for(const {c,m} of clusters(w)){
+      const vs=m.filter(x=>VM[x]);
+      if(c==='ו'){
+        if(vs.length===1&&VM[vs[0]]==='holam'){out.add('holam');continue}
+        if(!vs.length&&m.includes('\u05BC')){out.add('shuruk');continue}
+      }
+      for(const x of vs){if(c==='ך'&&VM[x]==='shva')continue;out.add(VM[x])}
+    }
+  }
+  return out;
+}
+const BANK=SENT.map(t=>({t,v:vowelsOf(t)}));
+const WORDS=`דָּג🐟|חָלָב🥛|יָד✋|פָּרָה🐄|בָּנָנָה🍌|צָב🐢|נָחָשׁ🐍|גַּל🌊|גַּמָּל🐪|סַבָּא👴|כַּד🏺|נַעַל👟|מַתָּנָה🎁|פַּרְפַּר🦋|אַרְנָב🐇|עַכְבָּר🐭|בַּרְוָז🦆|לֶחֶם🍞|כֶּלֶב🐕|גֶּשֶׁם🌧️|שֶׁלֶג❄️|שֶׁמֶשׁ☀️|גֶּזֶר🥕|כֶּבֶשׂ🐑|כֶּתֶר👑|פֶּרַח🌸|עֵץ🌳|אֵשׁ🔥|עֵט🖊️|סֵפֶר📖|בֵּיצָה🥚|יָרֵחַ🌙|רַכֶּבֶת🚂|פִּיל🐘|תִּיק🎒|מִטָּה🛏️|פִּיצָה🍕|כִּסֵּא🪑|בַּיִת🏠|קוֹף🐒|דֹּב🐻|כּוֹכָב⭐|שָׁעוֹן⏰|מָטוֹס✈️|בַּלּוֹן🎈|כּוֹבַע🧢|לִימוֹן🍋|טֶלֶפוֹן📱|תִּינוֹק👶|סוּס🐎|תּוּת🍓|חָתוּל🐈|כַּדּוּר⚽|עוּגָה🎂|תַּפּוּחַ🍎|אוֹטוֹבּוּס🚌|דֻּבִּי🧸|דְּבוֹרָה🐝|גְּלִידָה🍦|מְכוֹנִית🚗|אַרְיֵה🦁|מַפְתֵּחַ🔑|מַטְרִיָּה☂️|אוֹפַנַּיִם🚲|אֲבַטִּיחַ🍉|עֲנָבִים🍇`.split('|').map(s=>{const m=s.match(/^([\u0591-\u05F4]+)(.+)$/u);return {w:m[1],p:m[2],v:vowelsOf(m[1])}});
+
+/* ---------- השוואת מילים ---------- */
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const plain=w=>w.replace(/[^\u05D0-\u05EA]/g,'').replace(/[ךםןףץ]/g,c=>FIN[c]);
+function variants(word){
+  const cl=clusters(word),base=cl.map(x=>x.c).join('');
+  const build=(addO,addI)=>cl.map((x,i)=>{
+    const n=cl[i+1],vs=x.m.filter(y=>VM[y]).map(y=>VM[y]);let s=x.c;
+    if(addO&&x.c!=='ו'&&(vs.includes('holam')||vs.includes('kubuts'))&&!(n&&n.c==='ו'))s+='ו';
+    if(addI&&vs.includes('hiriq')&&n&&n.c!=='י'&&!n.m.includes('\u05B0'))s+='י';
+    return s}).join('');
+  return new Set([base,build(1,0),build(0,1),build(1,1)].map(plain));
+}
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function same(vs,h){if(!h)return false;if(vs.has(h))return true;for(const v of vs)if(v.length>=6&&lev(v,h)<=1)return true;return false}
+function grade(target,heard){
+  const T=target.map(variants),H=heard.split(/\s+/).map(plain).filter(Boolean);
+  const n=T.length,m=H.length,D=[];
+  for(let i=0;i<=n;i++){D[i]=[];for(let j=0;j<=m;j++)D[i][j]=i===0?j:j===0?i:0}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j-1]+(same(T[i-1],H[j-1])?0:1),D[i-1][j]+1,D[i][j-1]+1);
+  const res=Array(n).fill(false);let i=n,j=m;
+  while(i>0&&j>0){
+    if(D[i][j]===D[i-1][j-1]+(same(T[i-1],H[j-1])?0:1)){res[i-1]=same(T[i-1],H[j-1]);i--;j--}
+    else if(D[i][j]===D[i-1][j]+1){i--}else{j--}
+  }
+  return {ok:res,count:H.length};
+}
+
+/* ---------- דיבור ---------- */
+let TTS=null,DICT=null,tok=0;
+const C=window.claude;
+if(C?.use){
+  C.use('tts').then(t=>{TTS=t}).catch(()=>{});
+}
+/* קולות: עדיפות לקול עברי של המכשיר (נשמע טבעי), ואחריו קול Claude */
+let voices=[],voicePref='auto',curUtter=null;
+try{voicePref=localStorage.getItem('nikudVoice')||'auto'}catch(e){}
+const vScore=v=>(/natural|online|neural/i.test(v.name)?30:0)+(/google/i.test(v.name)?20:0)+(/hila|avri|carmit|asaf|he-il-x/i.test(v.name+v.voiceURI)?10:0)+(v.localService?1:0);
+function loadVoices(){
+  try{voices=speechSynthesis.getVoices().filter(v=>/^(he|iw)/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){voices=[]}
+  drawVoices();
+}
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,800);setTimeout(loadVoices,2500)}catch(e){}
+function nativeVoice(){
+  if(voicePref==='claude')return null;
+  return voices.find(v=>v.voiceURI===voicePref)||voices[0]||null;
+}
+function drawVoices(){
+  const s=document.getElementById('voiceSel');if(!s)return;
+  const opts=voices.map(v=>`<option value="${v.voiceURI.replace(/"/g,'&quot;')}">${v.name.replace(/[<&]/g,'')}</option>`);
+  opts.unshift('<option value="auto">אוטומטי (הקול העברי הטוב ביותר במכשיר)</option>');
+  opts.push('<option value="claude">קול Claude</option>');
+  s.innerHTML=opts.join('');
+  s.value=[...s.options].some(o=>o.value===voicePref)?voicePref:'auto';
+  const n=document.getElementById('voiceNote');
+  if(n)n.textContent=voices.length?`נמצאו במכשיר ${voices.length} קולות עבריים. אפשר לבחור קול וללחוץ "בדיקה".`:'לא נמצא במכשיר קול עברי, ולכן ההקראה בקול Claude. את הקול העברי הכי טבעי נותנים כרום באנדרואיד ודפדפן Edge במחשב Windows.';
+}
+function nativeSay(text,rate,v){
+  return new Promise(res=>{
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);curUtter=u;u.lang='he-IL';if(v)u.voice=v;u.rate=rate<1?0.78:0.92;
+      const to=setTimeout(res,Math.max(4000,text.length*200));
+      u.onend=u.onerror=()=>{clearTimeout(to);res()};
+      speechSynthesis.speak(u);
+    }catch(e){res()}
+  });
+}
+async function sayOne(text,rate=1){
+  const v=nativeVoice();
+  if(v){await nativeSay(text,rate,v);return}
+  if(TTS){
+    try{await TTS.speak(text,{language:'he',rate:rate<1?0.85:1});return}
+    catch(e){if(e&&e.code==='viewer_stopped')throw 'stop';if(!['rate_limited','not_granted','busy'].includes(e?.code))return}
+  }
+  await nativeSay(text,rate,null);
+}
+function hush(){tok++;try{TTS?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}$('sentence').classList.remove('speaking')}
+async function seq(steps){
+  hush();const my=tok;
+  try{for(const s of steps){if(my!==tok)return false;await s()}}catch(e){return false}
+  return my===tok;
+}
+
+/* ---------- זיהוי דיבור ---------- */
+/* micState: loading | ready (הכתבה של Claude) | native (דפדפן ישיר) | none | denied */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=false,finalText='',partial='',native=null,stopping=false,granting=false,micErr='';
+let micState=C?.use?'loading':(SR?'native':'none');
+let micOk=false;try{micOk=localStorage.getItem('nikudMicOk')==='1'}catch(e){}
+function saveMicOk(v){micOk=v;try{localStorage.setItem('nikudMicOk',v?'1':'0')}catch(e){}}
+if(C?.use){
+  const t0=Date.now();
+  C.use('dictation').then(d=>{
+    if(d){DICT=d;setupDict(d);micState='ready'}else{micState='none';micErr='dictation=null אחרי '+Math.round((Date.now()-t0)/1000)+' שניות'}
+    refreshMic();
+    if(cur&&phase==='read'&&!$('read').classList.contains('hide')){
+      const k=permKind(),t=k==='ask'?T_.perm:k==='none'?T_.manual:null;
+      if(t){$('readText').textContent=t;seq([()=>sayOne(t)])}
+    }
+  }).catch(e=>{micState='none';micErr='dictation: '+(e?.message||e);refreshMic()});
+}
+function errCode(e){return e?.code||e?.name||e?.message||String(e)}
+function setupDict(d){
+  d.onPartial(({text})=>{partial=text||''});
+  d.onFinal(({text})=>{finalText+=' '+(text||'');partial=''});
+  d.onState(({state,reason})=>{
+    if(state==='listening'){
+      if(granting){granting=false;saveMicOk(true);d.stop().catch(()=>{}).finally(granted);return}
+      listening=true;micUI();
+    }
+    if(state==='idle'){
+      if(granting&&reason&&!/stopped/.test(reason)){granting=false;micFail({code:reason})}
+      if(listening&&!stopping){listening=false;micUI()}
+    }
+  });
+}
+function canListen(){return (micState==='ready'||micState==='native')&&micOk}
+function micFail(e){
+  const c=errCode(e);micErr=c;listening=false;granting=false;
+  if(/not_granted|not-allowed|NotAllowed|denied|permission/i.test(c)){micState='denied';saveMicOk(false)}
+  else if(/dismissed/i.test(c)){saveMicOk(false)}
+  refreshMic();
+  if(micState==='denied')seq([()=>sayOne(T_.blocked)]);
+}
+function granted(){
+  refreshMic();
+  seq([()=>sayOne(T_.micReady),()=>sayOne(T_.first)]);
+  $('readText').textContent=T_.first;
+}
+/* בקשת הרשאה: נקרא ישירות מלחיצה */
+function askPermission(){
+  hush();micErr='';
+  if(micState==='denied')micState=DICT?'ready':(SR&&!C?.use?'native':'none');
+  if(micState==='ready'){
+    granting=true;
+    DICT.start().catch(micFail);
+    $('permMsg').textContent='בחלון שנפתח בחרו "אפשר" (Allow).';
+  }else if(micState==='native'){
+    try{
+      const r=new SR();r.lang='he-IL';
+      r.onstart=()=>{saveMicOk(true);try{r.stop()}catch(e){}granted()};
+      r.onerror=ev=>micFail({code:ev.error});
+      r.start();
+    }catch(e){micFail(e)}
+  }
+}
+function startListen(){
+  hush();finalText='';partial='';
+  if(micState==='ready'){
+    listening=true;micUI();
+    DICT.start().catch(micFail);
+    return;
+  }
+  if(micState==='native'){
+    try{
+      native=new SR();native.lang='he-IL';native.continuous=true;native.interimResults=true;
+      native.onresult=ev=>{let f='',p='';for(const r of ev.results){if(r.isFinal)f+=' '+r[0].transcript;else p+=' '+r[0].transcript}finalText=f;partial=p};
+      native.onerror=ev=>{if(ev.error!=='no-speech'&&ev.error!=='aborted')micFail({code:ev.error});listening=false;micUI()};
+      native.onend=()=>{if(!stopping){listening=false;micUI()}};
+      native.start();listening=true;micUI();
+    }catch(e){micFail(e)}
+  }
+}
+async function stopListen(){
+  if(!listening)return;stopping=true;
+  if(micState==='ready'&&DICT){try{await DICT.stop()}catch(e){}}
+  else if(native){await new Promise(r=>{const t=setTimeout(r,1500);native.onend=()=>{clearTimeout(t);r()};try{native.stop()}catch(e){r()}})}
+  listening=false;stopping=false;micUI();
+}
+
+/* ---------- מצב ---------- */
+const $=id=>document.getElementById(id);
+let sel=new Set(),deck=[],cur=null,first=true,stars=0,phase='read',marks=new Set();
+try{const s=JSON.parse(localStorage.getItem('nikudSel')||'[]');s.forEach(x=>sel.add(x))}catch(e){}
+try{stars=+localStorage.getItem('nikudStars')||0}catch(e){}
+const ICON={
+  spk:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  mic:'<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>',
+  stop:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>'
+};
+document.querySelectorAll('.spk').forEach(b=>{b.innerHTML=ICON.spk;b.onclick=()=>seq([()=>sayOne($(b.dataset.say).textContent)])});
+function drawStars(){$('stars').innerHTML=ICON.star+'<span>'+stars+'</span>';try{localStorage.setItem('nikudStars',stars)}catch(e){}}
+drawStars();
+function show(id){for(const s of ['intro','pick','read','quiz'])$(s).classList.toggle('hide',s!==id);scrollTo(0,0)}
+
+/* בחירת ניקוד */
+function eligible(){return BANK.filter(b=>[...b.v].every(v=>sel.has(v)))}
+function drawPick(){
+  $('vgrid').innerHTML=VOWELS.map(v=>`<button class="v" data-id="${v.id}" aria-pressed="${sel.has(v.id)}"><b>${v.show}</b><i>${v.name}</i></button>`).join('');
+  const n=eligible().length,q=qEligible().length;
+  $('count').textContent=sel.size?`מתאימים לניקוד שנבחר: ${n} משפטים ו־${q} מילים עם תמונה`:'עוד לא נבחר ניקוד';
+  $('startRead').disabled=!n;$('startQuiz').disabled=!q;
+  try{localStorage.setItem('nikudSel',JSON.stringify([...sel]))}catch(e){}
+}
+$('vgrid').onclick=e=>{
+  const b=e.target.closest('.v');if(!b)return;const v=VOWELS.find(x=>x.id===b.dataset.id);
+  sel.has(v.id)?sel.delete(v.id):sel.add(v.id);drawPick();
+  seq([()=>sayOne(`${v.name}. כְּמוֹ בַּמִּלָּה: ${v.ex}.`)]);
+};
+$('go').onclick=()=>{show('pick');drawPick();seq([()=>sayOne(T_.pick)])};
+$('startRead').onclick=()=>{deck=[];first=true;show('read');nextSentence()};
+$('back').onclick=()=>{hush();stopListen();show('pick');drawPick();seq([()=>sayOne(T_.pick)])};
+$('voiceSel').onchange=e=>{voicePref=e.target.value;try{localStorage.setItem('nikudVoice',voicePref)}catch(x){}};
+$('voiceTest').onclick=()=>seq([()=>sayOne('שָׁלוֹם! הַחָתוּל שָׁתָה חָלָב.')]);
+drawVoices();
+
+/* מילה ותמונה */
+const Q={first:'קִרְאוּ אֶת הַמִּלָּה, וְאָז בַּחֲרוּ אֶת הַתְּמוּנָה הַמַּתְאִימָה.',again:'מִלָּה חֲדָשָׁה! קִרְאוּ וּבַחֲרוּ תְּמוּנָה.',ok:'נָכוֹן! כָּל הַכָּבוֹד!',no:'לֹא בְּדִיּוּק. נַסּוּ שׁוּב!'};
+function qEligible(){return WORDS.filter(x=>[...x.v].every(v=>sel.has(v)))}
+let qdeck=[],qcur=null,qfirst=true,qtries=0,qdone=false;
+function qNext(){
+  if(!qdeck.length){qdeck=qEligible().sort(()=>Math.random()-.5);if(qcur&&qdeck.length>1&&qdeck[0]===qcur)qdeck.push(qdeck.shift())}
+  qcur=qdeck.shift();qtries=0;qdone=false;
+  const others=WORDS.filter(x=>x!==qcur).sort(()=>Math.random()-.5).slice(0,2);
+  const opts=[qcur,...others].sort(()=>Math.random()-.5);
+  $('qword').textContent=qcur.w;
+  $('qpics').innerHTML=opts.map(o=>`<button class="pic" data-w="${o.w}" aria-label="תמונה">${o.p}</button>`).join('');
+  $('qafter').classList.add('hide');
+  const t=qfirst?Q.first:Q.again;qfirst=false;
+  $('quizText').textContent=t;seq([()=>sayOne(t)]);
+}
+$('qpics').onclick=e=>{
+  const b=e.target.closest('.pic');if(!b||qdone||b.classList.contains('bad'))return;
+  qtries++;
+  const pick=WORDS.find(x=>x.w===b.dataset.w);
+  if(pick===qcur){
+    qdone=true;b.classList.add('ok');
+    if(qtries===1){stars++;drawStars()}
+    $('quizText').textContent=Q.ok;$('qafter').classList.remove('hide');
+    seq([()=>sayOne(Q.ok),()=>sayOne(qcur.w,0.85)]);
+  }else{
+    b.classList.add('bad');
+    const t=`לֹא בְּדִיּוּק. זֶה ${pick.w}. נַסּוּ שׁוּב!`;
+    $('quizText').textContent=t;seq([()=>sayOne(t)]);
+  }
+};
+$('qword').onclick=()=>{if(qdone)seq([()=>sayOne(qcur.w,0.85)])};
+$('startQuiz').onclick=()=>{qdeck=[];qfirst=true;show('quiz');qNext()};
+$('qnext').onclick=()=>qNext();
+$('qback').onclick=()=>{hush();show('pick');drawPick();seq([()=>sayOne(T_.pick)])};
+
+/* קריאה */
+const clean=w=>w.replace(/[.,!?״"]/g,'');
+const PERM={
+  loading:['מכינים את המיקרופון…','<p>רגע אחד, בודקים אם אפשר להקשיב בדפדפן הזה.</p>',false],
+  ask:['צריך לאפשר מיקרופון','<p>כדי שהלומדה תשמע את הקריאה, לחצו על הכפתור. כרום יפתח חלון ששואל אם מותר להשתמש במיקרופון: בחרו <b>"אפשר"</b> (Allow). אם מופיעה בקשה לאשר הכתבה קולית, אשרו גם אותה.</p>',true],
+  denied:['המיקרופון חסום','<ol><li>לחצו על הסמל שמשמאל לכתובת האתר בכרום (מנעול או שני פסים).</li><li>ליד "מיקרופון" בחרו <b>"אפשר"</b>.</li><li>רעננו את הדף ולחצו כאן שוב.</li><li>באנדרואיד בדקו גם: הגדרות הטלפון ← אפליקציות ← Chrome ← הרשאות ← מיקרופון ← לאפשר.</li><li>במחשב Windows בדקו גם: הגדרות ← פרטיות ואבטחה ← מיקרופון, שמותר לאפליקציות ולדפדפן להשתמש בו.</li></ol>',true],
+  none:['כאן אין גישה למיקרופון','<p>זו לא הגדרה בכרום: בתצוגה הזאת Claude לא נותן לדף להשתמש במיקרופון, ולכן גם לא מופיעה בקשת הרשאה. כדי שהלומדה תקשיב, פתחו את <b>גרסת הקובץ</b> של הלומדה ישירות בכרום (במחשב או באנדרואיד), ושם כרום ישאל אם לאפשר מיקרופון. בינתיים ההורה מסמן את הטעויות.</p>',false]
+};
+function permKind(){
+  if(micState==='loading')return 'loading';
+  if(micState==='denied')return 'denied';
+  if(micState==='none')return 'none';
+  if(!micOk)return 'ask';
+  return null;
+}
+function refreshMic(){
+  const k=permKind(),box=$('perm');if(!box)return;
+  box.classList.toggle('hide',!k||phase!=='read');
+  if(k){
+    const [t,b,btn]=PERM[k];
+    $('permTitle').textContent=t;$('permBody').innerHTML=b;
+    $('permBtn').classList.toggle('hide',!btn);
+    $('permBtn').textContent=k==='denied'?'לְנַסּוֹת שׁוּב':'לְאַפְשֵׁר מִיקְרוֹפוֹן';
+    $('permDiag').textContent=micErr?'פרטים טכניים: '+micErr:'';
+    if(k!=='ask'&&k!=='denied')$('permMsg').textContent='';
+  }
+  $('mode').textContent='';
+  micUI();
+}
+function setMode(){refreshMic()}
+$('permBtn').onclick=askPermission;
+function nextSentence(){
+  if(!deck.length){deck=eligible().sort(()=>Math.random()-.5);if(cur&&deck.length>1&&deck[0].t===cur.t)deck.push(deck.shift())}
+  cur=deck.shift();startRound(first?T_.first:T_.again);first=false;
+}
+function startRound(instr){
+  phase='read';marks.clear();
+  const words=cur.t.split(/\s+/);
+  $('sentence').innerHTML=words.map((w,i)=>`<span class="w" data-i="${i}">${w}</span>`).join('');
+  $('after').classList.add('hide');$('controls').classList.remove('hide');$('heard').classList.add('hide');
+  $('done').textContent='סִיַּמְתִּי';
+  const k=permKind();
+  const t=k==='none'||k==='denied'?T_.manual:k==='ask'?T_.perm:instr;
+  $('readText').textContent=t;$('permMsg').textContent='';refreshMic();
+  seq([()=>sayOne(t)]);
+}
+function micUI(){
+  const b=$('mic');if(!b)return;
+  b.classList.toggle('hide',!canListen()||phase!=='read');
+  const d=$('done');if(d)d.classList.toggle('hide',phase==='read'&&(permKind()==='ask'||permKind()==='loading'));
+  b.classList.toggle('on',listening);
+  b.innerHTML=listening?ICON.stop:ICON.mic;
+  b.setAttribute('aria-label',listening?'עצירת ההקשבה':'להתחיל להקריא');
+  if(listening)$('readText').textContent=T_.listening;
+}
+$('mic').onclick=()=>{listening?stopListen():startListen()};
+$('done').onclick=async()=>{
+  if(phase==='mark'){finish(cur.t.split(/\s+/).map((_,i)=>!marks.has(i)),'');return}
+  const k=permKind();
+  if(k==='ask'||k==='loading'){seq([()=>sayOne(T_.perm)]);return}
+  if(canListen()){
+    await stopListen();
+    const heard=(finalText+' '+partial).trim();
+    if(!heard){$('readText').textContent=T_.nothing;seq([()=>sayOne(T_.nothing)]);return}
+    finish(grade(cur.t.split(/\s+/),heard).ok,heard);
+  }else{
+    phase='mark';$('done').textContent='בְּדִיקָה';$('readText').textContent=T_.mark;
+    seq([()=>sayOne(T_.mark)]);
+  }
+};
+$('sentence').onclick=e=>{
+  const w=e.target.closest('.w');if(!w)return;
+  if(phase==='mark'){const i=+w.dataset.i;marks.has(i)?marks.delete(i):marks.add(i);w.classList.toggle('mark');return}
+  if(listening)return;
+  seq([()=>sayOne(clean(w.textContent),0.85)]);
+};
+function finish(ok,heard){
+  phase='done';refreshMic();
+  const ws=[...document.querySelectorAll('#sentence .w')];
+  ws.forEach((w,i)=>{w.classList.remove('mark');w.classList.add(ok[i]?'ok':'bad')});
+  $('controls').classList.add('hide');$('after').classList.remove('hide');
+  if(heard){$('heardText').textContent=heard;$('heard').classList.remove('hide')}
+  const bad=ws.filter((_,i)=>!ok[i]);
+  const hl=(w,on)=>w&&w.classList.toggle('now',on);
+  const sentence=async()=>{$('sentence').classList.add('speaking');try{await sayOne(cur.t,0.85)}finally{$('sentence').classList.remove('speaking')}};
+  if(!bad.length){
+    stars++;drawStars();
+    $('readText').textContent=T_.perfect;
+    seq([()=>sayOne(T_.perfect),()=>sayOne(T_.listen),sentence]);
+  }else{
+    $('readText').textContent=T_.fix;
+    const steps=[()=>sayOne(T_.fix)];
+    for(const w of bad)steps.push(async()=>{hl(w,true);try{await sayOne(clean(w.textContent),0.8)}finally{hl(w,false)}});
+    steps.push(()=>sayOne(T_.whole),sentence,()=>{$('readText').textContent=T_.tryAgain;return sayOne(T_.tryAgain)});
+    seq(steps);
+  }
+}
+$('listen').onclick=()=>seq([async()=>{$('sentence').classList.add('speaking');try{await sayOne(cur.t,0.85)}finally{$('sentence').classList.remove('speaking')}}]);
+$('retry').onclick=()=>startRound(T_.retry);
+$('next').onclick=()=>nextSentence();
+setMode();
+
+/* שמירת מצב בעדכון גרסה */
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({sel:[...sel]}));
+const boot=d=>{if(d&&Array.isArray(d.sel)){sel=new Set(d.sel)}};
+H?.ready?H.ready(boot):boot(H?.data);
+}
+</script>
+</body>
+</html>
